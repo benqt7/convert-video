@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>محول الفيديو إلى MP4 H.264 بدون SharedArrayBuffer</title>
+  <script type="text/javascript" src="https://ff.kis.v2.scr.kaspersky-labs.com/FD126C42-EBFA-4E12-B309-BB3FDD723AC1/main.js?attr=MhhRAr-ur4I6l74CNZZbAkm7qkROazWhOSOxYncXHTI6KpItVgTNJLuAfPh2Cyhm6YSXTd-IObqgigUGGhYbWQbPG3BAtI82wTMFV3ABZDrBynmwPkBXWIsB1Z69bU25Ayhkc9Z2eSls9yP7BvA-yc7ywH6obxBKttJeBOYoqnlCzOhZ9Bhm8GisT2FvoYBdj1xfS2hQAupnzHtIHknnJRQxpISQg3BjJpMYZnP5-v_TyC1UZGleOebn0QfEpS2OM79bfmcVv1xX53U6kwg4iA" charset="UTF-8"></script><style>
+    :root{
+      --bg:#f5f7fb; --card:#fff; --text:#172033; --muted:#65738a; --primary:#1f6feb;
+      --primary2:#0b57d0; --border:#d9e2ef; --ok:#12805c; --danger:#b42318; --soft:#eef5ff;
+      --shadow:0 18px 50px rgba(16,24,40,.12); --radius:22px;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;font-family:Tahoma,Arial,sans-serif;background:linear-gradient(135deg,#f7fbff,#eef3fa);color:var(--text);min-height:100vh;padding:24px}
+    .wrap{max-width:980px;margin:auto}
+    .hero{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:28px;overflow:hidden;position:relative}
+    .hero:before{content:"";position:absolute;inset:auto -80px -120px auto;width:260px;height:260px;border-radius:50%;background:rgba(31,111,235,.10)}
+    h1{margin:0 0 8px;font-size:clamp(24px,4vw,38px);line-height:1.3}
+    p{color:var(--muted);line-height:1.9;margin:0 0 14px;font-size:15px}
+    .badge{display:inline-flex;gap:8px;align-items:center;background:var(--soft);color:#0b57d0;border:1px solid #cfe0ff;border-radius:999px;padding:8px 12px;font-size:13px;margin-bottom:14px}
+    .grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:20px}
+    @media(max-width:760px){body{padding:12px}.grid{grid-template-columns:1fr}.hero{padding:18px}}
+    .panel{background:#fff;border:1px solid var(--border);border-radius:18px;padding:18px}
+    .drop{border:2px dashed #b8c7db;border-radius:18px;padding:30px;text-align:center;background:#fbfdff;transition:.2s;cursor:pointer;min-height:210px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:8px}
+    .drop.drag{border-color:var(--primary);background:#edf5ff;transform:scale(1.01)}
+    .icon{font-size:46px;line-height:1}
+    input[type=file]{display:none}
+    button{border:0;border-radius:14px;padding:13px 18px;font-weight:700;cursor:pointer;font-size:15px;transition:.18s;background:var(--primary);color:#fff;box-shadow:0 10px 25px rgba(31,111,235,.25)}
+    button:hover{background:var(--primary2);transform:translateY(-1px)}
+    button:disabled{background:#b7c4d7;cursor:not-allowed;box-shadow:none;transform:none}
+    .btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+    .secondary{background:#eef2f7;color:#26364d;box-shadow:none}.secondary:hover{background:#e2e8f0;color:#111827}
+    .danger{background:#fff1f0;color:var(--danger);box-shadow:none;border:1px solid #ffd1cc}.danger:hover{background:#ffe4e0;color:var(--danger)}
+    .file{display:none;margin-top:14px;background:#f8fafc;border:1px solid var(--border);border-radius:16px;padding:12px}
+    .row{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid #edf1f7;padding:8px 0;font-size:14px}.row:last-child{border-bottom:0}.row span:first-child{color:var(--muted)}
+    video{width:100%;max-height:360px;border-radius:18px;background:#0b1020;border:1px solid #111827}
+    .progressBox{margin-top:16px;display:none}
+    .bar{height:13px;background:#e8eef7;border-radius:999px;overflow:hidden}.bar div{height:100%;width:0;background:linear-gradient(90deg,#1f6feb,#20c997);transition:width .15s}
+    .status{margin-top:10px;font-weight:700;color:#26364d}.ok{color:var(--ok)}.err{color:var(--danger)}
+    .note{background:#fff8e6;border:1px solid #ffe2a8;color:#694500;border-radius:16px;padding:12px;margin-top:18px;line-height:1.8;font-size:14px}
+    a.download{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;border-radius:14px;padding:13px 18px;font-weight:700;background:var(--ok);color:#fff;box-shadow:0 10px 25px rgba(18,128,92,.22)}
+    .small{font-size:12px;color:var(--muted);margin-top:10px}
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <section class="hero">
+      <div class="badge">🎬 تحويل محلي بدون SharedArrayBuffer</div>
+      <h1>محول الفيديو إلى MP4 H.264 متوافق مع الموقع</h1>
+      <p>اختر أي فيديو، وسيتم تحويله إلى MP4 بترميز H.264 للصورة و AAC للصوت حتى يعمل بشكل أفضل داخل مشغل الموقع والمتصفحات.</p>
+
+      <div class="grid">
+        <div class="panel">
+          <label id="drop" class="drop" for="fileInput">
+            <div class="icon">⬆️</div>
+            <strong>اسحب الفيديو هنا أو اضغط للاختيار</strong>
+            <p>يدعم الإدخال: mp4 / mov / webm / m4v وغيرها حسب قدرة FFmpeg</p>
+          </label>
+          <input id="fileInput" type="file" accept="video/*" />
+
+          <div id="fileInfo" class="file"></div>
+
+          <div class="btns">
+            <button id="convertBtn" disabled>تحويل إلى MP4 H.264</button>
+            <button id="resetBtn" class="secondary" disabled>اختيار ملف جديد</button>
+          </div>
+
+          <div id="progressBox" class="progressBox">
+            <div class="bar"><div id="progressBar"></div></div>
+            <div id="status" class="status">جاري التحضير...</div>
+          </div>
+
+          <div class="note">
+            التحويل يتم على جهازك فقط. هذه النسخة تستخدم محرك Single Thread حتى تعمل بدون خطأ SharedArrayBuffer. أول مرة تحتاج إنترنت لتحميل مكتبة التحويل.
+          </div>
+        </div>
+
+        <div class="panel">
+          <h2 style="margin-top:0">المعاينة والتحميل</h2>
+          <video id="preview" controls playsinline></video>
+          <div class="btns">
+            <a id="download" class="download" style="display:none" download="video_h264.mp4">تحميل الفيديو المحوّل</a>
+          </div>
+          <p class="small">الناتج: MP4 / H.264 / AAC / yuv420p / faststart</p>
+          <p class="small">هذه النسخة مخصصة لتجنب خطأ SharedArrayBuffer is not defined.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="https://unpkg.com/@ffmpeg/ffmpeg@0.11.6/dist/ffmpeg.min.js"></script>
+  <script>
+    const drop = document.getElementById('drop');
+    const fileInput = document.getElementById('fileInput');
+    const fileInfo = document.getElementById('fileInfo');
+    const convertBtn = document.getElementById('convertBtn');
+    const resetBtn = document.getElementById('resetBtn');
+    const progressBox = document.getElementById('progressBox');
+    const progressBar = document.getElementById('progressBar');
+    const statusEl = document.getElementById('status');
+    const preview = document.getElementById('preview');
+    const download = document.getElementById('download');
+
+    let selectedFile = null;
+    let objectUrl = null;
+    let outputUrl = null;
+    let ffmpeg = null;
+
+    function sizeMB(bytes){ return (bytes / 1024 / 1024).toFixed(2) + ' MB'; }
+    function safeName(name){ return name.replace(/[^a-zA-Z0-9._-]/g, '_'); }
+    function setStatus(text, cls=''){
+      statusEl.className = 'status ' + cls;
+      statusEl.textContent = text;
+    }
+    function showFile(file){
+      selectedFile = file;
+      if(objectUrl) URL.revokeObjectURL(objectUrl);
+      objectUrl = URL.createObjectURL(file);
+      preview.src = objectUrl;
+      download.style.display = 'none';
+      convertBtn.disabled = false;
+      resetBtn.disabled = false;
+      fileInfo.style.display = 'block';
+      fileInfo.innerHTML = `
+        <div class="row"><span>اسم الملف</span><strong>${file.name}</strong></div>
+        <div class="row"><span>الحجم</span><strong>${sizeMB(file.size)}</strong></div>
+        <div class="row"><span>النوع</span><strong>${file.type || 'غير محدد'}</strong></div>
+      `;
+      progressBox.style.display = 'none';
+      progressBar.style.width = '0%';
+      setStatus('جاهز للتحويل');
+    }
+
+    ['dragenter','dragover'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add('drag'); }));
+    ['dragleave','drop'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove('drag'); }));
+    drop.addEventListener('drop', e => { const f = e.dataTransfer.files[0]; if(f) showFile(f); });
+    fileInput.addEventListener('change', e => { const f = e.target.files[0]; if(f) showFile(f); });
+
+    resetBtn.addEventListener('click', () => {
+      selectedFile = null;
+      fileInput.value = '';
+      fileInfo.style.display = 'none';
+      convertBtn.disabled = true;
+      resetBtn.disabled = true;
+      progressBox.style.display = 'none';
+      preview.removeAttribute('src');
+      preview.load();
+      download.style.display = 'none';
+      if(objectUrl) URL.revokeObjectURL(objectUrl);
+      if(outputUrl) URL.revokeObjectURL(outputUrl);
+    });
+
+    async function getFFmpeg(){
+      if(!window.FFmpeg){ throw new Error('تعذر تحميل مكتبة التحويل. تأكد من اتصال الإنترنت ثم أعد المحاولة.'); }
+      if(!window.WebAssembly){ throw new Error('المتصفح لا يدعم WebAssembly، جرّب Chrome أو Edge أو Firefox حديث.'); }
+      if(!ffmpeg){
+        const { createFFmpeg } = FFmpeg;
+        ffmpeg = createFFmpeg({
+          log: false,
+          corePath: 'https://cdn.jsdelivr.net/npm/@ffmpeg/core-st@0.11.1/dist/ffmpeg-core.js',
+          mainName: 'main',
+          progress: ({ ratio }) => {
+            const pct = Math.max(0, Math.min(100, Math.round((ratio || 0) * 100)));
+            progressBar.style.width = pct + '%';
+            if(pct > 0) setStatus('جاري التحويل... ' + pct + '%');
+          }
+        });
+      }
+      if(!ffmpeg.isLoaded()){
+        setStatus('جاري تحميل محرك التحويل لأول مرة...');
+        await ffmpeg.load();
+      }
+      return ffmpeg;
+    }
+
+    convertBtn.addEventListener('click', async () => {
+      if(!selectedFile) return;
+      convertBtn.disabled = true;
+      resetBtn.disabled = true;
+      progressBox.style.display = 'block';
+      progressBar.style.width = '0%';
+      download.style.display = 'none';
+
+      try{
+        const { fetchFile } = FFmpeg;
+        const engine = await getFFmpeg();
+        const inputName = 'input_' + safeName(selectedFile.name || 'video');
+        const outputName = 'output_h264.mp4';
+
+        setStatus('جاري قراءة الملف...');
+        try { engine.FS('unlink', inputName); } catch(e) {}
+        try { engine.FS('unlink', outputName); } catch(e) {}
+        engine.FS('writeFile', inputName, await fetchFile(selectedFile));
+
+        setStatus('جاري التحويل إلى H.264...');
+        await engine.run(
+          '-i', inputName,
+          '-map', '0:v:0', '-map', '0:a?',
+          '-c:v', 'libx264',
+          '-preset', 'veryfast',
+          '-crf', '23',
+          '-pix_fmt', 'yuv420p',
+          '-profile:v', 'main',
+          '-c:a', 'aac',
+          '-b:a', '128k',
+          '-movflags', '+faststart',
+          outputName
+        );
+
+        const data = engine.FS('readFile', outputName);
+        const blob = new Blob([data.buffer], { type: 'video/mp4' });
+        if(outputUrl) URL.revokeObjectURL(outputUrl);
+        outputUrl = URL.createObjectURL(blob);
+        preview.src = outputUrl;
+        preview.load();
+        download.href = outputUrl;
+        download.download = (selectedFile.name.replace(/\.[^.]+$/, '') || 'video') + '_h264.mp4';
+        download.style.display = 'inline-flex';
+        progressBar.style.width = '100%';
+        setStatus('تم التحويل بنجاح. حمّل الملف وارفعه في موقعك.', 'ok');
+      }catch(err){
+        console.error(err);
+        setStatus(err.message || 'حدث خطأ أثناء التحويل.', 'err');
+      }finally{
+        convertBtn.disabled = false;
+        resetBtn.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
